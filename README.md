@@ -14,7 +14,7 @@ does not link to the admin, so go to `/admin` directly.
 ## For students
 
 - Each department has its own tab. Share a link that opens straight to one,
-  like `https://your-site/?d=cics` (the admin's **Copy student link** button
+  like `https://your-site/?d=ssc` (the admin's **Copy student link** button
   gives you this).
 - Drag the photo to move it, pinch or use the buttons to zoom, and rotate.
 - On phones, the bottom bar has **Download DP**, **Share** (where the phone
@@ -44,7 +44,8 @@ Saving updates the public site right away.
 
 ## Setup
 
-Requires Node.js 20.9 or newer.
+Requires Node.js 22.12 or newer. With nvm, run `nvm use` first (the
+version is in `.nvmrc`).
 
 ```bash
 npm install
@@ -52,11 +53,11 @@ cp .env.example .env.local   # then set ADMIN_PASSWORD
 npm run dev
 ```
 
-| Variable         | Purpose                                                                                       |
-| ---------------- | --------------------------------------------------------------------------------------------- |
-| `ADMIN_PASSWORD` | Password for `/admin`, at least 8 characters. Changing it signs everyone out.                 |
-| `DATABASE_URL`   | Postgres connection string (Neon works well). Tables are created on first use.               |
-| `SESSION_SECRET` | Optional. Signs admin sessions instead of the password.                                       |
+| Variable         | Purpose                                                                        |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `ADMIN_PASSWORD` | Password for `/admin`, at least 8 characters. Changing it signs everyone out.  |
+| `DATABASE_URL`   | Postgres connection string (Neon works well). Tables are created on first use. |
+| `SESSION_SECRET` | Optional. Signs admin sessions instead of the password.                        |
 
 Without `DATABASE_URL`, local development saves to a `.data/` folder. On
 Vercel, a deployment without `DATABASE_URL` shows the built-in content and
@@ -70,8 +71,9 @@ the admin explains that saving is off.
    environment variables, then redeploy.
 3. Open `/admin` and sign in.
 
-The first save copies the built-in SSC, CICS and CET content into the
-database; after that, everything is edited from the admin.
+The site starts with the built-in content (the SSC's Mental Health Awareness
+Month blast). The first save copies it into the database; after that,
+everything is edited from the admin.
 
 ## Scripts
 
