@@ -1,58 +1,50 @@
+import { drawPhoto, drawPlaceholderFace } from "@/lib/dp/canvas"
 import { PREVIEW_SIZE } from "@/lib/dp/config"
-import type {
-  FrameDrawer,
-  FrameId,
-  FramePalette,
-  PhotoTransform,
-} from "@/lib/dp/types"
+import type { FrameSpec } from "@/lib/dp/frames"
+import { drawShapeFrame } from "@/lib/dp/shapes"
+import type { FramePalette, PhotoTransform } from "@/lib/dp/types"
 
-const loaders: Record<FrameId, () => Promise<FrameDrawer>> = {
-  cics: () => import("@/lib/dp/frames/cics").then((mod) => mod.cics),
-  cics2: () => import("@/lib/dp/frames/cics2").then((mod) => mod.cics2),
-  cet: () => import("@/lib/dp/frames/cet").then((mod) => mod.cet),
-  neon: () => import("@/lib/dp/frames/neon").then((mod) => mod.neon),
-  orbit: () => import("@/lib/dp/frames/orbit").then((mod) => mod.orbit),
-  ssc: () => import("@/lib/dp/frames/ssc").then((mod) => mod.ssc),
-  hex: () => import("@/lib/dp/frames/hex").then((mod) => mod.hex),
-  seal: () => import("@/lib/dp/frames/seal").then((mod) => mod.seal),
-}
-
-const drawerCache = new Map<FrameId, Promise<FrameDrawer>>()
-
-export function loadDrawer(frameId: FrameId): Promise<FrameDrawer> {
-  let promise = drawerCache.get(frameId)
-  if (!promise) {
-    promise = loaders[frameId]()
-    drawerCache.set(frameId, promise)
-  }
-  return promise
-}
-
-export function drawFrame(
+/**
+ * Draw a finished DP at `size` pixels. Image frames put the photo under the
+ * uploaded PNG, centred on its photo area; shape frames are drawn in code.
+ * `transform` is in preview pixels and is scaled to `size`.
+ */
+export function drawDp(
   ctx: CanvasRenderingContext2D,
   size: number,
-  drawer: FrameDrawer,
+  frame: FrameSpec,
   image: HTMLImageElement | null,
   palette: FramePalette,
   transform: PhotoTransform,
-  frameImage?: HTMLImageElement | null
+  frameImage: HTMLImageElement | null
 ) {
   ctx.clearRect(0, 0, size, size)
   const ratio = size / PREVIEW_SIZE
-  const scaledTransform: PhotoTransform =
-    ratio === 1 ? transform : { ...transform, x: transform.x * ratio, y: transform.y * ratio }
-  drawer.draw(ctx, size, image, palette, scaledTransform, frameImage)
-}
+  const scaled: PhotoTransform =
+    ratio === 1
+      ? transform
+      : { ...transform, x: transform.x * ratio, y: transform.y * ratio }
 
-export async function renderDp(
-  ctx: CanvasRenderingContext2D,
-  size: number,
-  frameId: FrameId,
-  image: HTMLImageElement | null,
-  palette: FramePalette,
-  transform: PhotoTransform,
-  frameImage?: HTMLImageElement | null
-) {
-  const drawer = await loadDrawer(frameId)
-  drawFrame(ctx, size, drawer, image, palette, transform, frameImage)
+  if (frame.kind === "shape") {
+    drawShapeFrame(ctx, frame.shape, size, image, palette, scaled)
+    return
+  }
+
+  const { x, y, w, h } = frame.area
+  ctx.save()
+  if (image) {
+    drawPhoto(
+      ctx,
+      image,
+      (x + w / 2) * size,
+      (y + h / 2) * size,
+      w * size,
+      h * size,
+      scaled
+    )
+  } else {
+    drawPlaceholderFace(ctx, 0, 0, size, size)
+  }
+  ctx.restore()
+  if (frameImage) ctx.drawImage(frameImage, 0, 0, size, size)
 }

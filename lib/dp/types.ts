@@ -1,18 +1,9 @@
-export type FrameId =
-  | "cics"
-  | "cics2"
-  | "cet"
-  | "neon"
-  | "orbit"
-  | "ssc"
-  | "hex"
-  | "seal"
-
 export type FramePalette = {
   gradient: readonly [string, string, string]
   glow: string
 }
 
+/** How the student moved their photo; x/y are in preview-canvas pixels. */
 export type PhotoTransform = {
   rotation: number
   zoom: number
@@ -20,14 +11,10 @@ export type PhotoTransform = {
   y: number
 }
 
-export interface FrameDrawer {
-  readonly id: FrameId
-  draw(
-    ctx: CanvasRenderingContext2D,
-    size: number,
-    image: HTMLImageElement | null,
-    palette: FramePalette,
-    transform: PhotoTransform,
-    frameImage?: HTMLImageElement | null
-  ): void
-}
+export type ShapeDrawer = (
+  ctx: CanvasRenderingContext2D,
+  size: number,
+  image: HTMLImageElement | null,
+  palette: FramePalette,
+  transform: PhotoTransform
+) => void
