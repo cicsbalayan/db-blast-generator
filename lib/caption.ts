@@ -33,12 +33,25 @@ export type GeneratedCaption = {
   html: string
 }
 
-export function programsForYear(dept: Department, year: Year): Program[] {
-  return dept.programs.filter((p) => p.years.includes(year))
+/** Shown programs for a year level (all shown ones when year isn't asked). */
+export function programsForYear(
+  dept: Department,
+  year: Year | null
+): Program[] {
+  return dept.programs.filter(
+    (p) => p.visible && (year === null || p.years.includes(year))
+  )
 }
 
-export function captionFor(dept: Department, year: Year): Caption {
-  return dept.yearly[year] ?? dept.caption
+export function captionFor(dept: Department, year: Year | null): Caption {
+  return (year && dept.yearly[year]) || dept.caption
+}
+
+/** Whether any of the department's captions use one of `tokens`. */
+export function captionsUse(dept: Department, tokens: readonly string[]) {
+  return [dept.caption, ...Object.values(dept.yearly)].some(
+    (c) => c && tokens.some((t) => c.body.includes(t) || c.title.includes(t))
+  )
 }
 
 export function normalizeHashtag(tag: string): string {
@@ -73,7 +86,10 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#39;")
 }
 
-/** Split a template into literal text and filled-in placeholder values. */
+/**
+ * Split a template into literal text and filled-in placeholder values.
+ * A placeholder with no value (a question that isn't asked) is dropped.
+ */
 export function fillTemplate(
   template: string,
   values: Record<string, string>
@@ -85,9 +101,7 @@ export function fillTemplate(
     if (index > last)
       segments.push({ text: template.slice(last, index), filled: false })
     const value = values[match[0]]
-    segments.push(
-      value ? { text: value, filled: true } : { text: match[0], filled: false }
-    )
+    if (value) segments.push({ text: value, filled: true })
     last = index + match[0].length
   }
   if (last < template.length)
@@ -95,20 +109,21 @@ export function fillTemplate(
   return segments
 }
 
+/** `name` and `year` are null when the department doesn't ask for them. */
 export function buildCaption(input: {
   site: Site
   department: Department
-  name: string
-  year: Year
+  name: string | null
+  year: Year | null
   program: Program | undefined
 }): GeneratedCaption {
   const { site, department: dept, year, program } = input
   const caption = captionFor(dept, year)
-  const name = input.name.trim() || "[Full Name]"
+  const name = input.name === null ? "" : input.name.trim() || "[Full Name]"
   const values: Record<string, string> = {
     "{name}": name,
     "[Full Name]": name,
-    "{year}": `${YEAR_LABELS[year]} Year`,
+    "{year}": year ? `${YEAR_LABELS[year]} Year` : "",
     "{program}": program?.name ?? "",
     "{abbr}": program?.abbr ?? "",
     "{department}": dept.name,

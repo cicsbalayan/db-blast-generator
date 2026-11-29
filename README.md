@@ -24,9 +24,12 @@ does not link to the admin, so go to `/admin` directly.
 
 Sign in at `/admin` with the admin password.
 
-- **Departments**: add, reorder or delete departments. Each one has:
+- **Departments**: add, reorder, hide or delete departments. Hidden ones keep
+  everything but get no tab on the site. Each one has:
   - a short name, full name, headline, description, three colors and a logo
-  - programs, each open to the year levels you pick
+  - which questions students answer (name, year level, program) and which
+    year levels it offers; turn off what isn't needed
+  - programs, each open to the year levels you pick, and each can be hidden
   - frames, chosen from the frame library in the order students see them
   - a caption for every year, plus optional separate captions per year level
 - **Frames**: upload square PNG or WebP frames with a see-through hole. The

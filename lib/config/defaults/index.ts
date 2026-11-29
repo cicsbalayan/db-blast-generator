@@ -8,7 +8,7 @@ import { SSC } from "@/lib/config/defaults/ssc"
  */
 export const DEFAULT_CONFIG: AppConfig = {
   site: {
-    name: "SSC X OGC",
+    name: "DP Blast Generator",
     tagline:
       "Put your photo inside a stylish frame and download your new display picture.",
     campus: "Batangas State University – TNEU Balayan Campus",

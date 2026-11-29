@@ -40,7 +40,11 @@ import { drawDp } from "@/lib/dp/renderer"
 const noSubscribe = () => () => {}
 
 export function GeneratorApp({ config }: { config: AppConfig }) {
-  const { site, departments } = config
+  const { site } = config
+  const departments = React.useMemo(
+    () => config.departments.filter((d) => d.visible),
+    [config]
+  )
   const [deptId, setDeptId] = useDepartmentParam(departments)
   const dept = departments.find((d) => d.id === deptId) ?? departments[0]
 
@@ -70,16 +74,32 @@ export function GeneratorApp({ config }: { config: AppConfig }) {
     [dept]
   )
 
-  const programs = dept ? programsForYear(dept, year) : []
+  // Only what the department asks for counts; the rest stays out of captions.
+  const ask = dept?.ask ?? { name: false, year: false, program: false }
+  const levels = dept?.yearLevels ?? []
+  const activeYear = ask.year
+    ? levels.includes(year)
+      ? year
+      : levels[0]
+    : null
+  const programs =
+    dept && ask.program ? programsForYear(dept, activeYear ?? null) : []
   const program =
     programs.find((p) => p.abbr === programChoice) ?? programs[0] ?? undefined
+  const askedName = ask.name ? name : null
 
   const caption = React.useMemo(
     () =>
       dept
-        ? buildCaption({ site, department: dept, name, year, program })
+        ? buildCaption({
+            site,
+            department: dept,
+            name: askedName,
+            year: activeYear ?? null,
+            program,
+          })
         : null,
-    [site, dept, name, year, program]
+    [site, dept, askedName, activeYear, program]
   )
 
   React.useEffect(() => {
@@ -108,18 +128,25 @@ export function GeneratorApp({ config }: { config: AppConfig }) {
       <>
         <SiteHeader site={site} />
         <main className="mx-auto max-w-xl px-4 py-24 text-center">
-          <h1 className="text-3xl font-bold">No departments yet</h1>
+          <h1 className="text-3xl font-bold">Nothing to make just yet</h1>
           <p className="mt-2 text-ink-soft">
-            Frames and captions will show up here once they are set up.
+            Frames and captions will show up here once they are ready. Check
+            back soon.
           </p>
         </main>
       </>
     )
   }
 
-  const subline = [`${YEAR_LABELS[year]} Year`, program?.abbr, dept.label]
+  const polaroidTitle = ask.name ? name.trim() || "Your name here" : dept.name
+  const subline = [
+    activeYear && `${YEAR_LABELS[activeYear]} Year`,
+    program?.abbr,
+    ask.name && dept.label,
+  ]
     .filter(Boolean)
     .join(", ")
+  const askAnything = ask.name || ask.year || ask.program
 
   async function exportBlob() {
     if (!photo.image || !frame) return null
@@ -216,7 +243,7 @@ export function GeneratorApp({ config }: { config: AppConfig }) {
                 canvasRef={transform.previewRef}
                 photoKey={photo.url ?? "empty"}
                 hasPhoto={!!photo.image}
-                name={name.trim()}
+                title={polaroidTitle}
                 subline={subline}
                 zoom={transform.zoom}
                 hasAdjustments={transform.hasAdjustments}
@@ -242,21 +269,25 @@ export function GeneratorApp({ config }: { config: AppConfig }) {
               onSelect={setFrameChoice}
             />
           </div>
-          <div className="lg:col-start-1">
-            <DetailsStep
-              step={3}
-              name={name}
-              year={year}
-              programs={programs}
-              programAbbr={program?.abbr}
-              onNameChange={setName}
-              onYearChange={setYear}
-              onProgramChange={setProgramChoice}
-            />
-          </div>
+          {askAnything && (
+            <div className="lg:col-start-1">
+              <DetailsStep
+                step={3}
+                ask={ask}
+                name={name}
+                year={activeYear ?? "1"}
+                yearLevels={levels}
+                programs={programs}
+                programAbbr={program?.abbr}
+                onNameChange={setName}
+                onYearChange={setYear}
+                onProgramChange={setProgramChoice}
+              />
+            </div>
+          )}
           <div className="lg:col-start-1">
             <CaptionStep
-              step={4}
+              step={askAnything ? 4 : 3}
               caption={caption}
               copied={copied}
               onCopy={handleCopy}

@@ -106,6 +106,24 @@ export async function deleteDepartment(id: string): Promise<ActionResult> {
   })
 }
 
+/** Show or hide a department's tab without changing anything else. */
+export async function setDepartmentVisible(
+  id: string,
+  visible: boolean
+): Promise<ActionResult> {
+  return attempt(async () => {
+    await requireAdmin()
+    idSchema.parse(id)
+    await mutateConfig((config) => ({
+      ...config,
+      departments: config.departments.map((d) =>
+        d.id === id ? { ...d, visible: visible === true } : d
+      ),
+    }))
+    updateTag(CONFIG_TAG)
+  })
+}
+
 export async function moveDepartment(
   id: string,
   direction: number
