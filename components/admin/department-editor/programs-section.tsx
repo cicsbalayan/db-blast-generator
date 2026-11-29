@@ -1,10 +1,16 @@
 "use client"
 
-import { RiAddLine, RiCloseLine } from "@remixicon/react"
+import {
+  RiAddLine,
+  RiCloseLine,
+  RiEyeLine,
+  RiEyeOffLine,
+} from "@remixicon/react"
 
 import { Button } from "@/components/ui/button"
 import { Chip, TextInput } from "@/components/ui/field"
 import { Sticker } from "@/components/ui/sticker"
+import { cn } from "@/lib/utils"
 import {
   YEAR_LABELS,
   YEARS,
@@ -14,11 +20,15 @@ import {
 
 export function ProgramsSection({
   programs,
+  asked,
   onChange,
 }: {
   programs: Program[]
+  /** Whether students are asked for their program at all. */
+  asked: boolean
   onChange: (programs: Program[]) => void
 }) {
+  const shown = programs.filter((p) => p.visible).length
   const edit = (i: number, patch: Partial<Program>) =>
     onChange(programs.map((p, j) => (j === i ? { ...p, ...patch } : p)))
 
@@ -34,13 +44,24 @@ export function ProgramsSection({
   return (
     <Sticker
       title="Programs"
-      hint="Students pick one. Turn off the year levels that don't offer it."
+      hint={`Students pick one. ${shown} of ${programs.length} shown. Hide a program to keep it without offering it.`}
     >
+      {!asked && (
+        <p className="mb-3 rounded-2xl bg-sun-soft px-4 py-3 text-sm">
+          Students aren&apos;t asked for their program, so this list is not
+          shown. Turn it on under <strong>What students fill in</strong>.
+        </p>
+      )}
       <ul className="flex flex-col gap-3">
         {programs.map((program, i) => (
           <li
             key={i}
-            className="rounded-2xl border-2 border-line bg-paper/60 p-3"
+            className={cn(
+              "rounded-2xl border-2 border-line p-3 transition-opacity",
+              program.visible
+                ? "bg-paper/60"
+                : "border-dashed bg-card opacity-60"
+            )}
           >
             <div className="flex items-start gap-2">
               <div className="grid flex-1 gap-2 sm:grid-cols-[8rem_1fr]">
@@ -63,6 +84,18 @@ export function ProgramsSection({
               <Button
                 size="icon-sm"
                 variant="ghost"
+                aria-pressed={!program.visible}
+                aria-label={`${program.visible ? "Hide" : "Show"} ${program.abbr || "program"}`}
+                title={
+                  program.visible ? "Shown to students" : "Hidden from students"
+                }
+                onClick={() => edit(i, { visible: !program.visible })}
+              >
+                {program.visible ? <RiEyeLine /> : <RiEyeOffLine />}
+              </Button>
+              <Button
+                size="icon-sm"
+                variant="ghost"
                 aria-label={`Remove ${program.abbr || "program"}`}
                 onClick={() => onChange(programs.filter((_, j) => j !== i))}
               >
@@ -70,6 +103,11 @@ export function ProgramsSection({
               </Button>
             </div>
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              {!program.visible && (
+                <span className="mr-1 rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-white">
+                  Hidden
+                </span>
+              )}
               <span className="mr-1 text-xs font-semibold text-ink-soft">
                 Open to
               </span>
@@ -97,7 +135,10 @@ export function ProgramsSection({
         size="sm"
         disabled={programs.length >= 40}
         onClick={() =>
-          onChange([...programs, { abbr: "", name: "", years: [...YEARS] }])
+          onChange([
+            ...programs,
+            { abbr: "", name: "", years: [...YEARS], visible: true },
+          ])
         }
       >
         <RiAddLine />

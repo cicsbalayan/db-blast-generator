@@ -9,7 +9,6 @@ import { Sticker } from "@/components/ui/sticker"
 import { buildCaption, programsForYear } from "@/lib/caption"
 import {
   YEAR_LABELS,
-  YEARS,
   type Department,
   type Site,
   type Year,
@@ -26,17 +25,27 @@ export function CaptionSection({
   site: Site
   update: (patch: Partial<Department>) => void
 }) {
-  const [tab, setTab] = React.useState<Tab>("all")
+  const [chosenTab, setTab] = React.useState<Tab>("all")
+  const { ask, yearLevels } = dept
+  // Year-level captions only apply when students pick an offered year.
+  const tab: Tab =
+    ask.year && (chosenTab === "all" || yearLevels.includes(chosenTab))
+      ? chosenTab
+      : "all"
   const custom = tab === "all" ? null : dept.yearly[tab]
   const editing = tab === "all" ? dept.caption : custom
 
-  const previewYear: Year = tab === "all" ? "1" : tab
+  const previewYear: Year | null = ask.year
+    ? tab === "all"
+      ? yearLevels[0]
+      : tab
+    : null
   const preview = buildCaption({
     site,
     department: dept,
-    name: "Juan Dela Cruz",
+    name: ask.name ? "Juan Dela Cruz" : null,
     year: previewYear,
-    program: programsForYear(dept, previewYear)[0],
+    program: ask.program ? programsForYear(dept, previewYear)[0] : undefined,
   })
 
   function setYearly(year: Year, caption: Department["caption"] | null) {
@@ -51,17 +60,24 @@ export function CaptionSection({
       title="Caption"
       hint="Use a different caption for a year level when it should say something special."
     >
-      <div className="-mx-1 mb-4 no-scrollbar flex gap-1.5 overflow-x-auto px-1 pb-1">
-        <Chip selected={tab === "all"} onClick={() => setTab("all")}>
-          Every year
-        </Chip>
-        {YEARS.map((y) => (
-          <Chip key={y} selected={tab === y} onClick={() => setTab(y)}>
-            {YEAR_LABELS[y]}
-            {dept.yearly[y] && " ★"}
+      {ask.year ? (
+        <div className="-mx-1 mb-4 no-scrollbar flex gap-1.5 overflow-x-auto px-1 pb-1">
+          <Chip selected={tab === "all"} onClick={() => setTab("all")}>
+            Every year
           </Chip>
-        ))}
-      </div>
+          {yearLevels.map((y) => (
+            <Chip key={y} selected={tab === y} onClick={() => setTab(y)}>
+              {YEAR_LABELS[y]}
+              {dept.yearly[y] && " ★"}
+            </Chip>
+          ))}
+        </div>
+      ) : (
+        <p className="mb-4 rounded-2xl bg-paper px-4 py-3 text-sm">
+          Students aren&apos;t asked for a year level, so everyone gets this
+          caption.
+        </p>
+      )}
 
       {editing ? (
         <>
@@ -99,7 +115,9 @@ export function CaptionSection({
       )}
 
       <h3 className="mt-6 mb-2 font-display text-base font-bold">
-        Preview for a {YEAR_LABELS[previewYear]} year student
+        {previewYear
+          ? `Preview for a ${YEAR_LABELS[previewYear]} year student`
+          : "Preview"}
       </h3>
       <div className="rounded-xl border-2 border-line ruled px-4 pt-3 pb-4 text-[0.95rem] leading-7 whitespace-pre-line">
         {preview.title && (

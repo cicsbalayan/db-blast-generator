@@ -7,6 +7,8 @@ import {
   RiAddLine,
   RiArrowDownLine,
   RiArrowUpLine,
+  RiEyeLine,
+  RiEyeOffLine,
   RiPencilLine,
 } from "@remixicon/react"
 
@@ -14,6 +16,7 @@ import {
   createDepartment,
   deleteDepartment,
   moveDepartment,
+  setDepartmentVisible,
 } from "@/app/admin/actions/departments"
 import { ConfirmButton } from "@/components/admin/confirm-button"
 import { StatusNote } from "@/components/admin/status-note"
@@ -28,6 +31,7 @@ import { cn } from "@/lib/utils"
 type Row = Pick<Department, "id" | "label" | "name" | "logo" | "colors"> & {
   frames: number
   programs: number
+  visible: boolean
 }
 
 export function DepartmentList({ departments }: { departments: Row[] }) {
@@ -45,16 +49,30 @@ export function DepartmentList({ departments }: { departments: Row[] }) {
         {departments.map((dept, i) => (
           <li
             key={dept.id}
-            className="flex flex-wrap items-center gap-3 sticker p-3 sm:p-4"
+            className={cn(
+              "flex flex-wrap items-center gap-3 sticker p-3 sm:p-4",
+              !dept.visible && "border-dashed bg-paper"
+            )}
           >
-            <DeptBadge dept={dept} className="size-12 shrink-0 text-xs" />
+            <DeptBadge
+              dept={dept}
+              className={cn(
+                "size-12 shrink-0 text-xs",
+                !dept.visible && "opacity-50 grayscale"
+              )}
+            />
             <div className="min-w-0 flex-1">
-              <p className="font-display text-lg leading-tight font-bold">
+              <p className="flex items-center gap-2 font-display text-lg leading-tight font-bold">
                 {dept.label}
+                {!dept.visible && (
+                  <span className="rounded-full bg-ink px-2 py-0.5 text-xs text-white">
+                    Hidden
+                  </span>
+                )}
               </p>
               <p className="truncate text-sm text-ink-soft">{dept.name}</p>
               <p className="mt-0.5 text-xs text-ink-faint">
-                {dept.programs} program{dept.programs === 1 ? "" : "s"},{" "}
+                {dept.programs} program{dept.programs === 1 ? "" : "s"} shown,{" "}
                 {dept.frames} frame{dept.frames === 1 ? "" : "s"}
               </p>
             </div>
@@ -86,6 +104,22 @@ export function DepartmentList({ departments }: { departments: Row[] }) {
                 <RiArrowDownLine />
               </Button>
               <span className="flex-1 sm:hidden" />
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={pending}
+                aria-label={`${dept.visible ? "Hide" : "Show"} ${dept.label} on the site`}
+                onClick={() =>
+                  run(() => setDepartmentVisible(dept.id, !dept.visible), {
+                    success: dept.visible
+                      ? `${dept.label} is now hidden from the site`
+                      : `${dept.label} is now shown on the site`,
+                  })
+                }
+              >
+                {dept.visible ? <RiEyeOffLine /> : <RiEyeLine />}
+                {dept.visible ? "Hide" : "Show"}
+              </Button>
               <ConfirmButton
                 label="Delete"
                 disabled={pending}

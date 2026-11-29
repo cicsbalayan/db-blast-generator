@@ -30,6 +30,7 @@ export function newDepartment(
 ): Department {
   return {
     id,
+    visible: true,
     label,
     name,
     title: `Proud to be ${label}`,
@@ -40,6 +41,8 @@ export function newDepartment(
     campus: "",
     event: "",
     programs: [],
+    yearLevels: ["1", "2", "3", "4"],
+    ask: { name: true, year: true, program: true },
     caption: {
       title: `Proud to be ${label}`,
       body: "Hello, I am {name}, a {year} {program} student of the {department} at {campus}.\n\nExcited for {event}! Here's to a great year ahead.",

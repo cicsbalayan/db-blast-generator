@@ -42,6 +42,8 @@ export const programSchema = z.object({
   name: required(120),
   /** Year levels that can pick this program. */
   years: z.array(yearSchema).max(4),
+  /** Hidden programs stay saved but are not offered to students. */
+  visible: z.boolean().default(true),
 })
 export type Program = z.infer<typeof programSchema>
 
@@ -52,8 +54,18 @@ export const captionSchema = z.object({
 })
 export type Caption = z.infer<typeof captionSchema>
 
+/** Which "About you" questions students answer. */
+export const askSchema = z.object({
+  name: z.boolean().default(true),
+  year: z.boolean().default(true),
+  program: z.boolean().default(true),
+})
+export type Ask = z.infer<typeof askSchema>
+
 export const departmentSchema = z.object({
   id: idSchema,
+  /** Hidden departments stay saved but get no tab on the site. */
+  visible: z.boolean().default(true),
   /** Short name on tabs, e.g. "CICS". */
   label: required(16),
   name: required(120),
@@ -67,6 +79,13 @@ export const departmentSchema = z.object({
   campus: text(160),
   event: text(200),
   programs: z.array(programSchema).max(40),
+  /** Year levels students can pick. */
+  yearLevels: z
+    .array(yearSchema)
+    .min(1, "Offer at least one year level")
+    .max(4)
+    .default([...YEARS]),
+  ask: askSchema.default({ name: true, year: true, program: true }),
   caption: captionSchema,
   /** Per-year captions that replace the default one. */
   yearly: z.partialRecord(yearSchema, captionSchema),

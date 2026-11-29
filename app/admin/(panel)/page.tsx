@@ -20,7 +20,8 @@ export default async function DepartmentsPage() {
           logo: d.logo,
           colors: d.colors,
           frames: d.frameIds.length,
-          programs: d.programs.length,
+          programs: d.programs.filter((p) => p.visible).length,
+          visible: d.visible,
         }))}
       />
     </>

@@ -14,10 +14,12 @@ import { BasicsSection } from "@/components/admin/department-editor/basics-secti
 import { CaptionSection } from "@/components/admin/department-editor/caption-section"
 import { FramesSection } from "@/components/admin/department-editor/frames-section"
 import { ProgramsSection } from "@/components/admin/department-editor/programs-section"
+import { QuestionsSection } from "@/components/admin/department-editor/questions-section"
 import { StatusNote } from "@/components/admin/status-note"
 import { useAction } from "@/components/admin/use-action"
 import { DeptBadge } from "@/components/generator/department-picker"
 import { Button } from "@/components/ui/button"
+import { Switch } from "@/components/ui/switch"
 import { deptStyle, framePalette } from "@/lib/color"
 import type { Department, Site } from "@/lib/config/schema"
 import type { FrameSpec } from "@/lib/dp/frames"
@@ -84,11 +86,22 @@ export function DepartmentEditor({
             </h1>
             <p className="truncate text-ink-soft">{dept.name}</p>
           </div>
-          <Button size="sm" onClick={copyLink}>
+          <Button size="sm" onClick={copyLink} disabled={!dept.visible}>
             {linkCopied ? <RiCheckLine /> : <RiFileCopyLine />}
             {linkCopied ? "Link copied" : "Copy student link"}
           </Button>
         </div>
+        <Switch
+          className="mt-4 rounded-2xl border-2 border-ink bg-card p-3 shadow-sticker"
+          checked={dept.visible}
+          onChange={(visible) => update({ visible })}
+          label="Show on the site"
+          hint={
+            dept.visible
+              ? "Students can pick this department."
+              : "Hidden: it keeps its frames, programs and captions, but students can't see it."
+          }
+        />
       </div>
 
       <BasicsSection
@@ -99,8 +112,10 @@ export function DepartmentEditor({
           setSaved((s) => ({ ...s, logo }))
         }}
       />
+      <QuestionsSection dept={dept} update={update} />
       <ProgramsSection
         programs={dept.programs}
+        asked={dept.ask.program}
         onChange={(programs) => update({ programs })}
       />
       <FramesSection

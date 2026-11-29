@@ -17,7 +17,7 @@ export function PolaroidPreview({
   canvasRef,
   photoKey,
   hasPhoto,
-  name,
+  title,
   subline,
   zoom,
   hasAdjustments,
@@ -33,7 +33,7 @@ export function PolaroidPreview({
   canvasRef: React.RefObject<HTMLCanvasElement | null>
   photoKey: string
   hasPhoto: boolean
-  name: string
+  title: string
   subline: string
   zoom: number
   hasAdjustments: boolean
@@ -71,7 +71,7 @@ export function PolaroidPreview({
           />
           <figcaption className="mt-3 text-center">
             <span className="block truncate font-display text-xl leading-tight font-bold">
-              {name || "Your name here"}
+              {title}
             </span>
             <span className="block truncate text-sm text-ink-soft">
               {subline}
