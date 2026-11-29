@@ -108,6 +108,7 @@ export function drawPhoto(
   ctx.restore()
 }
 
+/** A friendly stand-in avatar shown until a photo is added. */
 export function drawPlaceholderFace(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -115,19 +116,30 @@ export function drawPlaceholderFace(
   w: number,
   h: number
 ) {
-  ctx.fillStyle = "oklch(0.147 0.004 49.25)"
+  ctx.save()
+  const bg = ctx.createLinearGradient(x, y, x + w, y + h)
+  bg.addColorStop(0, "#dce9ff")
+  bg.addColorStop(1, "#f3e6ff")
+  ctx.fillStyle = bg
   ctx.fillRect(x, y, w, h)
 
   const cx = x + w / 2
-  const headRadius = w * 0.16
-  ctx.fillStyle = "white"
+  ctx.fillStyle = "rgba(255, 255, 255, 0.92)"
   ctx.beginPath()
-  ctx.arc(cx, y + h * 0.38, headRadius, 0, Math.PI * 2)
+  ctx.arc(cx, y + h * 0.4, w * 0.15, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.ellipse(cx, y + h * 0.88, w * 0.27, h * 0.24, 0, 0, Math.PI * 2)
   ctx.fill()
 
-  ctx.beginPath()
-  ctx.ellipse(cx, y + h * 0.9, w * 0.28, h * 0.26, 0, 0, Math.PI * 2)
-  ctx.fill()
+  // Little rosy cheeks.
+  ctx.fillStyle = "rgba(255, 141, 180, 0.35)"
+  for (const dx of [-0.075, 0.075]) {
+    ctx.beginPath()
+    ctx.arc(cx + w * dx, y + h * 0.43, w * 0.022, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.restore()
 }
 
 export function drawVignette(

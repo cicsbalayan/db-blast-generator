@@ -1,5 +1,7 @@
-import { DpShell } from "@/components/dp-shell"
+import { GeneratorApp } from "@/components/generator/generator-app"
+import { getPublicConfig } from "@/lib/config/repository"
 
-export default function Page() {
-  return <DpShell />
+export default async function Page() {
+  const config = await getPublicConfig()
+  return <GeneratorApp config={config} />
 }

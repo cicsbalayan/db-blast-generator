@@ -1,38 +1,39 @@
-import { Geist_Mono, Raleway } from "next/font/google"
-import type { Metadata } from "next"
+import { Baloo_2, Nunito } from "next/font/google"
+import type { Metadata, Viewport } from "next"
 
 import "./globals.css"
+import { getPublicConfig } from "@/lib/config/repository"
 import { cn } from "@/lib/utils"
-import { site } from "@/data/site"
 
-const raleway = Raleway({ subsets: ["latin"], variable: "--font-sans" })
+const baloo = Baloo_2({ subsets: ["latin"], variable: "--font-baloo" })
+const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito" })
 
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getPublicConfig()
+  return {
+    title: { default: site.name, template: `%s | ${site.name}` },
+    description:
+      site.tagline ||
+      "Put your photo in your org's frame and get a ready-to-post caption.",
+    icons: { icon: "/icon.ico" },
+  }
+}
 
-export const metadata: Metadata = {
-  title: {
-    default: site.seo.title,
-    template: site.seo.titleTemplate,
-  },
-  description: site.seo.description,
-  icons: {
-    icon: "/icon.ico",
-  },
+export const viewport: Viewport = {
+  themeColor: "#f3f7fe",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 }
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
-      suppressHydrationWarning
-      className={cn("dark antialiased", fontMono.variable, raleway.variable)}
+      data-scroll-behavior="smooth"
+      className={cn(baloo.variable, nunito.variable)}
     >
       <body>{children}</body>
     </html>

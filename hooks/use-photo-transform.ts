@@ -27,7 +27,9 @@ export function usePhotoTransform(size: number) {
   const [zoom, setZoom] = React.useState(1)
   const [offset, setOffset] = React.useState({ x: 0, y: 0 })
   const previewRef = React.useRef<HTMLCanvasElement | null>(null)
-  const pointersRef = React.useRef<Map<number, { x: number; y: number }>>(new Map())
+  const pointersRef = React.useRef<Map<number, { x: number; y: number }>>(
+    new Map()
+  )
   const dragStartRef = React.useRef<{ x: number; y: number } | null>(null)
   const zoomRef = React.useRef(1)
   const pinchStartRef = React.useRef<PinchStart | null>(null)
@@ -45,7 +47,10 @@ export function usePhotoTransform(size: number) {
     const canvas = previewRef.current
     if (!canvas) return
     canvas.setPointerCapture(event.pointerId)
-    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    pointersRef.current.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    })
 
     if (pointersRef.current.size === 1) {
       dragStartRef.current = { x: event.clientX, y: event.clientY }
@@ -68,7 +73,10 @@ export function usePhotoTransform(size: number) {
     if (!canvas) return
     const rect = canvas.getBoundingClientRect()
     const scale = size / rect.width
-    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    pointersRef.current.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    })
 
     if (pointersRef.current.size === 1 && dragStartRef.current) {
       const dx = (event.clientX - dragStartRef.current.x) * scale
@@ -83,9 +91,15 @@ export function usePhotoTransform(size: number) {
       const [a, b] = [...pointersRef.current.values()]
       const dist = Math.hypot(b.x - a.x, b.y - a.y)
       const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
-      const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, start.zoom * (dist / start.dist)))
+      const nextZoom = Math.min(
+        MAX_ZOOM,
+        Math.max(MIN_ZOOM, start.zoom * (dist / start.dist))
+      )
       const ratio = nextZoom / start.zoom
-      const centerCss = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+      const centerCss = {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      }
       const startMid = {
         x: (start.mid.x - centerCss.x) * scale,
         y: (start.mid.y - centerCss.y) * scale,
@@ -146,7 +160,8 @@ export function usePhotoTransform(size: number) {
     setOffset({ x: 0, y: 0 })
   }
 
-  const hasAdjustments = rotation !== 0 || zoom !== 1 || offset.x !== 0 || offset.y !== 0
+  const hasAdjustments =
+    rotation !== 0 || zoom !== 1 || offset.x !== 0 || offset.y !== 0
 
   return {
     rotation,
